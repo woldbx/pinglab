@@ -41,7 +41,9 @@ function renderLive(status) {
   const t = status.target || {};
   const where = `${esc(t.host || "?")}:${esc(t.port ?? "?")}`;
   const via = t.process ? `via ${esc(t.process)}` : t.pinned ? "(named by you)" : "";
-  const mark = t.unverified ? " · unverified" : "";
+  // A captured flow is probable, not confirmed: the same process also sends voice and
+  // telemetry over UDP. Both marks say what the engine's sentence says.
+  const mark = t.unverified ? " · unverified" : t.probable ? " · probable match flow" : "";
   const note = status.targetNote ? `<p class="meta warn">${esc(status.targetNote)}</p>` : "";
   // One header for both phases: the starting branch and the running card must not word it apart.
   const when = status.running

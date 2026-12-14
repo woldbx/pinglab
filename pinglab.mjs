@@ -564,8 +564,10 @@ async function runLiveCommand({ seconds, watch, udp }) {
   let target = null;
   if (watch) {
     const match = String(watch).match(/^(.+):(\d{1,5})$/);
-    if (!match) throw new Error("--watch needs host:port, for example --watch 203.0.113.9:27015");
-    target = { host: match[1], port: Number(match[2]), label: match[1], pinned: true };
+    if (!match) throw new Error("--watch needs host:port, for example --watch 203.0.113.9:27015 or --watch [2001:db8::1]:27015");
+    // A bracketed IPv6 address is the usual host:port form; the bracket is not part of the host.
+    const host = /^\[.+\]$/.test(match[1]) ? match[1].slice(1, -1) : match[1];
+    target = { host, port: Number(match[2]), label: host, pinned: true };
   } else {
     const endpoints = (ui.core?.endpoints || []).filter((endpoint) => endpoint.kind === "game");
     let found = [];
@@ -574,19 +576,29 @@ async function runLiveCommand({ seconds, watch, udp }) {
     } catch (error) {
       print([`  live        could not read Windows' connection table (${String(error?.message || error).trim()})`]);
     }
-    if (!found.length && udp) {
+    if (udp) {
+      // The capture is asked for, so it runs even when a TCP flow exists: a game's TCP
+      // connection can be its store, login or telemetry service, and the UDP flow is the
+      // better evidence. The TCP candidate stays as the fallback when the prompt is refused.
       print([
-        "  live        no established TCP flow from a game process; running a 10-second UDP",
-        "              capture (approve the administrator prompt)…",
+        found.length
+          ? "  live        a TCP flow from a game process exists; running a 10-second UDP"
+          : "  live        no established TCP flow from a game process; running a 10-second UDP",
+        "              capture to name the game's own flow (approve the administrator prompt)…",
       ]);
       const captured = await udpServers();
-      if (!captured.ok) return print([`  live        ${captured.message}`]);
-      for (const peer of captured.peers.slice(0, 5)) {
-        print([
-          `  live        ${peer.process} → ${peer.host}:${peer.port} (${peer.datagrams} datagrams in ${captured.seconds}s)`,
-        ]);
+      if (!captured.ok) {
+        print([`  live        ${captured.message}`]);
+        // Nothing captured and nothing in the TCP table: there is no server to watch.
+        if (!found.length) return;
+      } else {
+        for (const peer of captured.peers.slice(0, 5)) {
+          print([
+            `  live        ${peer.process} → ${peer.host}:${peer.port} (${peer.datagrams} datagrams in ${captured.seconds}s, ${peer.rate}/s)`,
+          ]);
+        }
+        found = captured.peers;
       }
-      found = captured.peers;
     }
     if (!found.length) {
       return print([

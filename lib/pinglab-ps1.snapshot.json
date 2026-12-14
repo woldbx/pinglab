@@ -1,7 +1,7 @@
 {
   "note": "SHA-256 (LF line endings) of the concatenated gui/*.ps1 modules (entry-point order) plus the entry point's tail, with `$root = $PSScriptRoot` moved to the loader. lib/ps1-split.test.mjs reassembles the same text and compares. Regenerate with `node lib/ps1-split.test.mjs --update` after an intentional GUI change.",
-  "sha256": "b7ebe066546070c0fc5f0d450f7cf0b1f9855b34f1360df97b765adf428d9d33",
-  "bytes": 119217,
+  "sha256": "83ceaa72ed8b46b871b0ffc7f5fe050f18192dd86667a3b4e8fbc74d68774c09",
+  "bytes": 120357,
   "files": [
     {
       "path": "gui/00-start.ps1",
@@ -33,7 +33,7 @@
     },
     {
       "path": "gui/41-diagnostics.ps1",
-      "lines": 329
+      "lines": 333
     },
     {
       "path": "gui/50-commands.ps1",
@@ -49,7 +49,7 @@
     },
     {
       "path": "gui/80-selftest.ps1",
-      "lines": 457
+      "lines": 466
     }
   ]
 }

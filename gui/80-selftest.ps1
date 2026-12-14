@@ -446,6 +446,15 @@ function Invoke-GuiLiveSelfTest {
     Note 'unverified-row' ([string]$lblLiveSummary.Text -match 'unverified') ([string]$lblLiveSummary.Text)
     Note 'unverified-note' ([string]$txtLive.Text -match 'login, store or telemetry') 'the panel carries the engine sentence'
 
+    # A captured UDP flow is probable, not confirmed: the row names it and the panel carries
+    # the engine's sentence about the other UDP services the same process can talk to.
+    $probableStatus = $unverifiedStatus.PSObject.Copy()
+    $probableStatus.target = [pscustomobject]@{ host = '203.0.113.20'; port = 27015; process = 'cs2'; probable = $true }
+    $probableStatus.targetNote = 'Probable match flow: the capture saw a sustained UDP stream from the cs2 process to this address. Voice chat, telemetry, relay and matchmaking also use UDP, so this may not be the match server. Enter the match server as host:port when you know it.'
+    Update-Live $probableStatus
+    Note 'probable-row' ([string]$lblLiveSummary.Text -match 'probable match flow') ([string]$lblLiveSummary.Text)
+    Note 'probable-note' ([string]$txtLive.Text -match 'Voice chat, telemetry, relay and matchmaking') 'the panel carries the engine sentence'
+
     return [ordered]@{
         rows = $rows
         summary = $finalSummary

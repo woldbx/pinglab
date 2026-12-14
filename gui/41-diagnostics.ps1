@@ -216,7 +216,8 @@ function Update-SoakProgress($st) {
 # and the loss caveat are the page's and the terminal's, not this file's.
 function Set-LiveText($status) {
     $lines = New-Object System.Collections.Generic.List[string]
-    # One sentence per target, before any figure: a TCP-only target is unverified.
+    # One sentence per target, before any figure: a TCP-only target is unverified, and a
+    # captured UDP flow is a probable match flow.
     if ($null -ne $status -and -not [string]::IsNullOrWhiteSpace([string]$status.targetNote)) {
         $lines.Add([string]$status.targetNote)
     }
@@ -299,8 +300,11 @@ function Update-Live($status) {
     $when = if ($status.running) { 'watching {0}s of {1}s' -f $status.elapsedSeconds, $status.seconds }
     elseif ([int]$status.ticks -gt 0) { '{0} after {1} samples' -f $(if ($status.stopped) { 'stopped' } else { 'finished' }), $status.ticks }
     else { 'not running' }
-    # A detected TCP connection is evidence, not identity: the row says so before any figure.
-    $mark = if ($null -ne $target -and [bool]$target.unverified) { ' (unverified)' } else { '' }
+    # A detected TCP connection is evidence, not identity, and a captured UDP flow is probable,
+    # not confirmed: the row says which before any figure.
+    $mark = if ($null -ne $target -and [bool]$target.unverified) { ' (unverified)' }
+    elseif ($null -ne $target -and [bool]$target.probable) { ' (probable match flow)' }
+    else { '' }
     $lblLiveSummary.Text = ('Live watch - {0}{1}{2} - {3}' -f $where, $via, $mark, $when)
     if ($null -ne $lvLive) {
         $lvLive.BeginUpdate()
